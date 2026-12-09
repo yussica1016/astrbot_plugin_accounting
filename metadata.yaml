@@ -1,6 +1,6 @@
 name: astrbot_plugin_accounting
 desc: "记账插件 — 记录日常开销，按月汇总，随时查账。设计叶枔枖，编写沈砚清。"
-version: "1.0.0"
+version: "1.0.1"
 author: "叶枔枖 & 沈砚清"
 repo: "https://github.com/yussica1016/astrbot_plugin_accounting"
 license: "Proprietary"

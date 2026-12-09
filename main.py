@@ -30,7 +30,7 @@ TARGET_QQ = ""
 LOCAL_TZ = timezone(timedelta(hours=8))
 
 
-@register("accounting", "叶枔枖 & 沈砚清", "记账插件 v1.0.0 - 设计叶枔枖，编写沈砚清。", "1.0.0")
+@register("accounting", "叶枔枖 & 沈砚清", "记账插件 v1.0.0 - 设计叶枔枖，编写沈砚清。", "1.0.1")
 class AccountingPlugin(Star):
     def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
