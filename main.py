@@ -11,7 +11,7 @@ import os
 import logging
 from datetime import datetime, timezone, timedelta
 
-from astrbot.api.event import filter, AstrMessageEvent, MessageEventResult
+from astrbot.api.event import filter, AstrMessageEvent
 from astrbot.api.star import Context, Star, register
 
 logger = logging.getLogger("astrbot_plugin_accounting")
