@@ -1,0 +1,12 @@
+{
+  "target_user": {
+    "description": "只响应这个用户 ID（QQ 号等）；留空则所有人都能用。私人数据建议一定要填",
+    "type": "string",
+    "default": ""
+  },
+  "tz_offset": {
+    "description": "时区，UTC 偏移小时数（例如 8 表示 UTC+8，3 表示 UTC+3）",
+    "type": "float",
+    "default": 8
+  }
+}

@@ -77,7 +77,7 @@ astrbot_plugin_accounting/
 
 ## 时区说明
 
-所有日期基于莫斯科时间（UTC+3）。如需修改时区，改 `main.py` 中 `MSK = timezone(timedelta(hours=3))` 即可。
+时区在 AstrBot 面板 → 插件 → 配置 里改 `tz_offset`（UTC 偏移小时数，默认 8 即 UTC+8）。
 
 ## 注意事项
 

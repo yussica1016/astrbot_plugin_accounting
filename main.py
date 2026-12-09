@@ -7,12 +7,15 @@ QQ对话里直接操作，数据存本地JSON，不联网，不上传。
 """
 
 import json
+import math
 import os
+import shutil
 import logging
 from datetime import datetime, timezone, timedelta
 
 from astrbot.api.event import filter, AstrMessageEvent
-from astrbot.api.star import Context, Star, register
+from astrbot.api import AstrBotConfig
+from astrbot.api.star import Context, Star, StarTools, register
 
 logger = logging.getLogger("astrbot_plugin_accounting")
 
@@ -20,21 +23,31 @@ logger = logging.getLogger("astrbot_plugin_accounting")
 #  配置
 # ═══════════════════════════════════════
 
-# 只响应指定QQ号的消息，留空则不限制
+# 只响应这个用户：在插件配置 target_user 里填，留空则不限制
 TARGET_QQ = ""
 
-# 莫斯科时区 (UTC+3)
-MSK = timezone(timedelta(hours=3))
+# 时区：在插件配置 tz_offset 里改（默认 UTC+8）
+LOCAL_TZ = timezone(timedelta(hours=8))
 
 
 @register("accounting", "叶枔枖 & 沈砚清", "记账插件 v1.0.0 - 设计叶枔枖，编写沈砚清。", "1.0.0")
 class AccountingPlugin(Star):
-    def __init__(self, context: Context):
+    def __init__(self, context: Context, config: AstrBotConfig = None):
         super().__init__(context)
-        self.data_dir = os.path.join(
-            os.path.dirname(os.path.abspath(__file__))
-        )
+        global TARGET_QQ, LOCAL_TZ
+        cfg = config or {}
+        TARGET_QQ = str(cfg.get("target_user", "") or "").strip()
+        try:
+            LOCAL_TZ = timezone(timedelta(hours=float(cfg.get("tz_offset", 8))))
+        except (TypeError, ValueError):
+            LOCAL_TZ = timezone(timedelta(hours=8))
+        self.data_dir = str(StarTools.get_data_dir("astrbot_plugin_accounting"))
+        os.makedirs(self.data_dir, exist_ok=True)
         self.records_path = os.path.join(self.data_dir, "records.json")
+        # 旧版本把数据存在插件目录里：插件更新会丢，写文件还会触发热重载。自动搬到 data/plugin_data
+        old_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "records.json")
+        if os.path.exists(old_path) and not os.path.exists(self.records_path):
+            shutil.copy2(old_path, self.records_path)
         self.data = self._load_records()
 
     # ═══════════════════════════════════════
@@ -64,12 +77,12 @@ class AccountingPlugin(Star):
     # ═══════════════════════════════════════
 
     def _today_str(self) -> str:
-        """获取莫斯科时间今天日期"""
-        return datetime.now(MSK).strftime("%Y-%m-%d")
+        """获取今天日期"""
+        return datetime.now(LOCAL_TZ).strftime("%Y-%m-%d")
 
     def _current_ym(self) -> str:
         """获取当前年月 YYYY-MM"""
-        return datetime.now(MSK).strftime("%Y-%m")
+        return datetime.now(LOCAL_TZ).strftime("%Y-%m")
 
     def _check_permission(self, event: AstrMessageEvent) -> bool:
         """检查是否是目标用户"""
@@ -121,7 +134,7 @@ class AccountingPlugin(Star):
         # 解析金额
         try:
             amount = float(parts[1])
-            if amount <= 0:
+            if not math.isfinite(amount) or amount <= 0:
                 yield event.plain_result("⚠️ 金额必须大于 0")
                 return
         except ValueError:
